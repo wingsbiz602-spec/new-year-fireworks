@@ -149,14 +149,14 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');set
 async function copy(){try{await navigator.clipboard.writeText(URLV);}catch(e){const ta=document.createElement('textarea');ta.value=URLV;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}toast('링크를 복사했어요. 카톡에 붙여넣으세요');}
 $('copy').onclick=copy;
 $('share').onclick=async()=>{
-  const data={title:'🎆 새해 불꽃놀이가 도착했어요',text:`${to.value.trim()}님에게 ${from.value.trim()}님이 새해 불꽃놀이를 보냈어요 🎆`,url:URLV};
+  const data={title:'🎆 새해 불꽃놀이가 도착했어요',text:`${from.value.trim()}님이 새해 불꽃놀이를 보냈어요 🎆`,url:URLV};
   if(navigator.share){try{await navigator.share(data);}catch(e){} } else copy();
 };
 $('kgift').onclick=()=>{
-  const t=to.value.trim(),f=from.value.trim();
+  const f=from.value.trim();
   if(!(window.Kakao&&Kakao.isInitialized())){copy();return;}
   Kakao.Share.sendDefault({objectType:'feed',
-    content:{title:`🎆 ${t}님, ${f}님이 새해 불꽃놀이를 보냈어요`,description:'눌러서 열어 보세요. 밤하늘에 이름이 터져요.',
+    content:{title:`🎆 ${f}님이 새해 불꽃놀이를 보냈어요`,description:'눌러서 열어 보세요. 밤하늘에 이름이 터져요.',
       imageUrl:new URL('og.png',location.href).href,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:URLV,webUrl:URLV}},
     buttons:[{title:'불꽃 켜기',link:{mobileWebUrl:URLV,webUrl:URLV}}]});
 };
