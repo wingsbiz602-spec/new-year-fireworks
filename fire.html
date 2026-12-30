@@ -29,13 +29,23 @@ button{font-family:inherit;border:0;border-radius:14px;cursor:pointer;font-weigh
 #end button{font-size:14.5px;height:40px;padding:0 22px;border-radius:11px;background:#1a2234;color:#eef1f7}
 #end #mine{background:var(--gold);color:#201500}
 #snd{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;background:#111828;color:#eef1f7;font-size:13px;z-index:3}
-.cap #snd,.cap #hint,.cap #end{display:none}
+#ig{position:fixed;inset:0;background:rgba(3,5,10,.72);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}#ig.show{opacity:1;pointer-events:auto}
+#ig .sh{width:100%;max-width:460px;background:#111827;border-radius:20px 20px 0 0;padding:24px 20px calc(12px + env(safe-area-inset-bottom));text-align:center;word-break:keep-all}
+#ig .k{color:var(--gold);font-size:14px;font-weight:700}#ig h3{font-size:19px;line-height:1.5;margin:8px 0 16px}#ig em{font-style:normal;color:var(--gold)}
+#ig ol{list-style:none;text-align:left;margin:0 auto 18px;width:max-content;max-width:100%}#ig li{font-size:15px;line-height:2;color:#d6dbe4}#ig li b{display:inline-block;width:22px;color:var(--gold)}
+#ig .go{display:block;border-radius:14px;padding:15px;font-weight:800;font-size:16px;color:#201500;text-decoration:none;background:var(--gold)}
+#ig .x{background:none;color:#a3adbf;font-size:15px;padding:13px;width:100%;margin-top:4px}
+.cap #snd,.cap #hint,.cap #ig,.cap #end{display:none}
 </style></head><body>
 <div id="view"><canvas id="cv"></canvas>
 <button id="snd" aria-label="소리 켜고 끄기">소리</button>
 <div id="msg"><div class="s" id="mTo"></div><div class="b" id="mBody"></div><div class="s" id="mFrom"></div></div>
-<div id="end"><button id="replay">다시 보기</button><button id="mine">나도 보내기</button></div></div>
+</div>
 <div id="code"><div class="bar"><span class="tab">new_year_2027.js</span><span class="run"><i></i>running</span></div><div id="lines"></div></div>
+<div id="end"><button id="replay">다시 보기</button><button id="mine">나도 보내기</button></div>
+<div id="ig"><div class="sh"><p class="k">나도 새해 불꽃놀이 보내기</p><h3>인스타 릴스에 <em>'불꽃'</em> 댓글을 남기면<br>만드는 링크를 DM으로 보내드려요</h3>
+<ol><li><b>1</b>@wingsbiz.official 팔로우</li><li><b>2</b>불꽃놀이 릴스에 '불꽃' 댓글</li><li><b>3</b>DM 링크로 바로 만들기</li></ol>
+<a class="go" href="https://www.instagram.com/wingsbiz.official/">인스타에서 링크 받기</a><button class="x">닫기</button></div></div>
 <div id="hint">화면을 톡 누르면 노래가 나와요</div>
 <script>
 /* ---------- 받은 내용 ---------- */
@@ -243,7 +253,7 @@ function build(){
   shell(T.finale+1.5,X(.5),Y(.34),U*1.30,'white','mum',{pistil:'white',n:480,life:2.5,rb:2});shell(T.finale+1.55,X(.5),Y(.34),U*.86,'white','ring',{n:120});
   // 피날레 4: 하늘을 덮는 황금 버들 세 송이
   shell(T.finale+2.4,X(.17),Y(.34),U*.78,'gold','willow',{pistil:'white',n:190,life:3.4});shell(T.finale+2.4,X(.83),Y(.34),U*.78,'gold','willow',{pistil:'white',n:190,life:3.4});shell(T.finale+2.55,X(.5),Y(.26),U*1.30,'gold','willow',{pistil:'white',n:380,life:3.8});
-  textShell(T.last,999,['2027'],Y(.32),COLS*.60,HZ*.24,['glow']);
+  const fm=DATA.f?splitName(DATA.f):['2027'];textShell(T.last,999,fm,Y(.33),COLS*(fm.length>1?.58:.60),HZ*(DATA.f?fm.length>2?.30:fm.length>1?.235:.155:.24),['glow']);
   city();uploadFx();boatTex();
 }
 /* ---------- 서울 야경: 산 능선 → 뒷건물 → 언덕과 타워 → 앞건물 → 분수 다리 ---------- */
@@ -353,10 +363,10 @@ function paint(){
 /* ---------- 메시지: 시간으로 계산 (다시 그려도 똑같음) ---------- */
 const CPS=14,parts=[DATA.t?`To. ${DATA.t}`:'',DATA.m,DATA.f?`From. ${DATA.f}`:''].map(s=>[...s]);
 const END=T.msg+parts.reduce((a,b)=>a+b.length,0)/CPS+1.2;
-function text(t){$('msg').style.setProperty('--d',cl((t-T.msg+.15)/.5).toFixed(2));let n=Math.max(0,(t-T.msg)*CPS|0);[$('mTo'),$('mBody'),$('mFrom')].forEach((e,i)=>{const s=parts[i].slice(0,Math.max(0,n)).join('');n-=parts[i].length;if(e.textContent!==s)e.textContent=s;});$('end').classList.toggle('show',t>Math.max(END,15.6));}
+function text(t){$('msg').style.setProperty('--d',cl((t-T.msg+.15)/.5).toFixed(2));let n=Math.max(0,(t-T.msg)*CPS|0);[$('mTo'),$('mBody'),$('mFrom')].forEach((e,i)=>{const s=parts[i].slice(0,Math.max(0,n)).join('');n-=parts[i].length;if(e.textContent!==s)e.textContent=s;});$('end').classList.toggle('show',t>15.6);}
 
 /* ---------- 아래 코드 칸: 화면에서 일어나는 일을 코드로 타이핑 ---------- */
-const JS=x=>JSON.stringify(x),one=[...DATA.m.replace(/\s+/g,' ')],CODE=[[-9,'const seoul = new Night(2027)'],[.05,'for (const n of [3, 2, 1]) count(n)'],[1.7,'firework({ size: "huge", color: "rainbow" })'],[3.3,'sky.write("2027")'],[5.1,'sky.write("Happy New Year")'],[7.2,'sky.write('+JS(DATA.t||'당신에게')+')'],[9.6,'finale({ shells: 26, color: "rainbow" })'],[11.1,'letter.type('+JS(one.length>18?one.slice(0,17).join('')+'…':one.join(''))+')'],[13.3,'snow.start()'],[13.9,'sky.write("2027", { forever: true })']];
+const JS=x=>JSON.stringify(x),one=[...DATA.m.replace(/\s+/g,' ')],CODE=[[-9,'const seoul = new Night(2027)'],[.05,'for (const n of [3, 2, 1]) count(n)'],[1.7,'firework({ size: "huge", color: "rainbow" })'],[3.3,'sky.write("2027")'],[5.1,'sky.write("Happy New Year")'],[7.2,'sky.write('+JS(DATA.t||'당신에게')+')'],[9.6,'finale({ shells: 26, color: "rainbow" })'],[11.1,'letter.type('+JS(one.length>18?one.slice(0,17).join('')+'…':one.join(''))+')'],[13.3,'snow.start()'],[13.9,'sky.write('+JS(DATA.f||'2027')+', { stay: true })']];
 const hl=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/("(?:[^"\\]|\\.)*"?)|\b(const|new|for|of|true)\b|\b(\d+)\b|([A-Za-z_]+)(?=\()/g,(m,a,b,c,d)=>a?`<span class="cs">${a}</span>`:b?`<span class="ck">${b}</span>`:c?`<span class="cd">${c}</span>`:`<span class="cf">${d}</span>`);
 let codeH='';function code(t){let k=0;while(k+1<CODE.length&&t>=CODE[k+1][0])k++;let h='';for(let i=Math.max(0,k-1);i<=k;i++){const f=[...CODE[i][1]],n=i<k?999:Math.max(0,(t-CODE[i][0])*30|0);h+=`<div class="${i===k?'cur':''}"><span class="n">${i+1}</span>${hl(f.slice(0,n).join(''))}${i===k&&(n<f.length||(t*2|0)%2===0)?'<span class="cc"></span>':''}</div>`;}if(h!==codeH){codeH=h;$('lines').innerHTML=h;}}
 
@@ -365,7 +375,7 @@ const au=new Audio('song.mp3?v=1');au.preload='auto';let muted=false;
 au.addEventListener('playing',()=>{if(t0===null)return;const v=performance.now()/1000-t0;if(Math.abs(v-au.currentTime)<.05)return;if(v<1.2)t0=performance.now()/1000-au.currentTime;else if(v<16)au.currentTime=v;});
 function sound(){au.muted=muted;try{au.currentTime=0;}catch(e){}tryPlay();}
 let blocked=false;function tryPlay(){const p=au.play();if(p)p.then(()=>{blocked=false;$('hint').classList.remove('show');}).catch(e=>{if(e&&e.name==='NotAllowedError'){blocked=true;$('hint').classList.add('show');setTimeout(()=>$('hint').classList.remove('show'),9000);}});}
-function tap(e){if(!blocked||t0===null||e.target.closest('#end,#snd'))return;join();}
+function tap(e){if(!blocked||t0===null||e.target.closest('#end,#snd,#ig'))return;join();}
 function join(){const v=performance.now()/1000-t0;$('hint').classList.remove('show');if(v>15)return;try{au.currentTime=v;}catch(e){}tryPlay();}
 addEventListener('click',tap);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();});
@@ -375,7 +385,7 @@ let t0=null;const Q=new URLSearchParams(location.search),CAP=Q.has('cap');if(CAP
 function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;const t=t0===null?-1:now-t0;draw(t===-1?(now%1000)*0-1:t);code(t);if(t0!==null)text(t);}
 function start(){t0=performance.now()/1000;$('end').classList.remove('show');sound();}
 $('replay').onclick=start;
-$('mine').onclick=()=>location.href=new URL('./',location.href).href.split('?')[0];
+$('mine').onclick=()=>$('ig').classList.add('show');$('ig').onclick=e=>{if(e.target===$('ig')||e.target.closest('.x'))$('ig').classList.remove('show');};
 addEventListener('resize',resize);resize();
 const fontReady=Promise.all([document.fonts.load('700 30px "IBM Plex Sans KR"',DATA.t+DATA.f+DATA.m+'To. From.'),document.fonts.load(FT.ko.replace('S','40px'),[DATA.t,DATA.f,DATA.m,'당신에게 새해 도착'].join('')),document.fonts.load(FT.en.replace('S','40px'),'Happy New Year 0123')]).then(()=>resize()).catch(()=>{});
 if(CAP){window.seek=t=>{draw(t);text(t);code(t);return sparks;};seek(0);}else{loop();const w=ms=>new Promise(r=>setTimeout(r,ms)),seen=new Promise(r=>{if(!document.hidden)return r();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r();});}),ready=new Promise(r=>{if(au.readyState>3)r();else au.addEventListener('canplaythrough',r,{once:true});});
