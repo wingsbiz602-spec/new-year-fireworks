@@ -253,7 +253,7 @@ function build(){
   shell(T.finale+1.5,X(.5),Y(.34),U*1.30,'white','mum',{pistil:'white',n:480,life:2.5,rb:2});shell(T.finale+1.55,X(.5),Y(.34),U*.86,'white','ring',{n:120});
   // 피날레 4: 하늘을 덮는 황금 버들 세 송이
   shell(T.finale+2.4,X(.17),Y(.34),U*.78,'gold','willow',{pistil:'white',n:190,life:3.4});shell(T.finale+2.4,X(.83),Y(.34),U*.78,'gold','willow',{pistil:'white',n:190,life:3.4});shell(T.finale+2.55,X(.5),Y(.26),U*1.30,'gold','willow',{pistil:'white',n:380,life:3.8});
-  const fm=DATA.f?splitName(DATA.f):['2027'];textShell(T.last,999,fm,Y(.33),COLS*(fm.length>1?.58:.60),HZ*(DATA.f?fm.length>2?.30:fm.length>1?.235:.155:.24),['glow']);
+  const fm=DATA.t?splitName(DATA.t):['2027'];textShell(T.last,999,fm,Y(.33),COLS*(fm.length>1?.58:.60),HZ*(DATA.t?fm.length>2?.30:fm.length>1?.235:.155:.24),['glow']);
   city();uploadFx();boatTex();
 }
 /* ---------- 서울 야경: 산 능선 → 뒷건물 → 언덕과 타워 → 앞건물 → 분수 다리 ---------- */
@@ -366,7 +366,7 @@ const END=T.msg+parts.reduce((a,b)=>a+b.length,0)/CPS+1.2;
 function text(t){$('msg').style.setProperty('--d',cl((t-T.msg+.15)/.5).toFixed(2));let n=Math.max(0,(t-T.msg)*CPS|0);[$('mTo'),$('mBody'),$('mFrom')].forEach((e,i)=>{const s=parts[i].slice(0,Math.max(0,n)).join('');n-=parts[i].length;if(e.textContent!==s)e.textContent=s;});$('end').classList.toggle('show',t>15.6);}
 
 /* ---------- 아래 코드 칸: 화면에서 일어나는 일을 코드로 타이핑 ---------- */
-const JS=x=>JSON.stringify(x),one=[...DATA.m.replace(/\s+/g,' ')],CODE=[[-9,'const seoul = new Night(2027)'],[.05,'for (const n of [3, 2, 1]) count(n)'],[1.7,'firework({ size: "huge", color: "rainbow" })'],[3.3,'sky.write("2027")'],[5.1,'sky.write("Happy New Year")'],[7.2,'sky.write('+JS(DATA.t||'당신에게')+')'],[9.6,'finale({ shells: 26, color: "rainbow" })'],[11.1,'letter.type('+JS(one.length>18?one.slice(0,17).join('')+'…':one.join(''))+')'],[13.3,'snow.start()'],[13.9,'sky.write('+JS(DATA.f||'2027')+', { stay: true })']];
+const JS=x=>JSON.stringify(x),one=[...DATA.m.replace(/\s+/g,' ')],CODE=[[-9,'const seoul = new Night(2027)'],[.05,'for (const n of [3, 2, 1]) count(n)'],[1.7,'firework({ size: "huge", color: "rainbow" })'],[3.3,'sky.write("2027")'],[5.1,'sky.write("Happy New Year")'],[7.2,'sky.write('+JS(DATA.t||'당신에게')+')'],[9.6,'finale({ shells: 26, color: "rainbow" })'],[11.1,'letter.type('+JS(one.length>18?one.slice(0,17).join('')+'…':one.join(''))+')'],[13.3,'snow.start()'],[13.9,'sky.write('+JS(DATA.t||'2027')+', { stay: true })']];
 const hl=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/("(?:[^"\\]|\\.)*"?)|\b(const|new|for|of|true)\b|\b(\d+)\b|([A-Za-z_]+)(?=\()/g,(m,a,b,c,d)=>a?`<span class="cs">${a}</span>`:b?`<span class="ck">${b}</span>`:c?`<span class="cd">${c}</span>`:`<span class="cf">${d}</span>`);
 let codeH='';function code(t){let k=0;while(k+1<CODE.length&&t>=CODE[k+1][0])k++;let h='';for(let i=Math.max(0,k-1);i<=k;i++){const f=[...CODE[i][1]],n=i<k?999:Math.max(0,(t-CODE[i][0])*30|0);h+=`<div class="${i===k?'cur':''}"><span class="n">${i+1}</span>${hl(f.slice(0,n).join(''))}${i===k&&(n<f.length||(t*2|0)%2===0)?'<span class="cc"></span>':''}</div>`;}if(h!==codeH){codeH=h;$('lines').innerHTML=h;}}
 
