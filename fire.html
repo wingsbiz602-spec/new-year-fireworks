@@ -9,9 +9,14 @@
 :root{--mono:Consolas,"SF Mono",ui-monospace,Menlo,monospace;--gold:#ffcf6b}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#04060c;color:#eef1f7;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
-#view{position:fixed;inset:0}
+#view{position:fixed;inset:0 0 calc(74px + env(safe-area-inset-bottom)) 0}
+#code{position:fixed;left:0;right:0;bottom:0;height:calc(74px + env(safe-area-inset-bottom));background:#0a0e15;border-top:1px solid #1a2130;font:500 11.5px/1.65 "SF Mono",ui-monospace,Menlo,Consolas,"D2Coding",monospace;overflow:hidden;z-index:2}
+#code .bar{display:flex;justify-content:space-between;align-items:center;height:27px;padding:0 12px;border-bottom:1px solid #151b27;color:#98a2b4;font-size:10.5px}
+#code .tab{color:#d6dbe4}#code .run i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff9f1c;margin-right:6px;vertical-align:1px}
+#lines{padding-top:4px;white-space:pre}#lines div{padding-left:8px}#lines .n{display:inline-block;width:20px;color:#566077;text-align:right;margin-right:12px}#lines .cur{background:rgba(255,255,255,.04)}
+.ck{color:#c792ea}.cs{color:#9ece6a}.cd{color:#ff9e64}.cf{color:#7aa2f7}.cc{display:inline-block;width:6px;height:1.1em;background:#ffcf70;vertical-align:-2px;margin-left:1px}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#msg{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;padding:0 24px;pointer-events:none;z-index:2}
+#msg{position:absolute;left:0;right:0;bottom:62px;text-align:center;padding:0 24px;pointer-events:none;z-index:2}
 #msg div{text-shadow:0 0 14px #04060c,0 0 5px #04060c,0 0 2px #04060c}
 #msg .s{font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;color:var(--gold);min-height:1.4em}
 #msg .b{font-family:"Gowun Batang",serif;white-space:pre-line;font-weight:700;font-size:clamp(19px,5.8vw,26px);line-height:1.45;margin:4px 0 6px;min-height:1.45em;word-break:keep-all}
@@ -21,7 +26,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gate em{font-style:normal;color:var(--gold)}
 button{font-family:inherit;border:0;border-radius:14px;cursor:pointer;font-weight:800}
 #open{background:var(--gold);color:#201500;font-size:17px;padding:16px 34px}
-#end{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s;z-index:4}
+#end{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s;z-index:4}
 #end.show{opacity:1;pointer-events:auto}
 #end button{font-size:15px;padding:13px 20px;background:#1a2234;color:#eef1f7}
 #end #mine{background:var(--gold);color:#201500}
@@ -32,6 +37,7 @@ button{font-family:inherit;border:0;border-radius:14px;cursor:pointer;font-weigh
 <button id="snd" aria-label="소리 켜고 끄기">소리</button>
 <div id="msg"><div class="s" id="mTo"></div><div class="b" id="mBody"></div><div class="s" id="mFrom"></div></div>
 <div id="end"><button id="replay">다시 보기</button><button id="mine">나도 보내기</button></div></div>
+<div id="code"><div class="bar"><span class="tab">new_year_2027.js</span><span class="run"><i></i>running</span></div><div id="lines"></div></div>
 <div id="gate"><p id="gateTxt"></p><button id="open">불꽃 켜기</button></div>
 <script>
 /* ---------- 받은 내용 ---------- */
@@ -87,11 +93,12 @@ c=mix(b,vec3(1.,.94,.82),clamp(wh,0.,.9))*l;gl_Position=vec4(p.x/res.x*2.-1.,1.-
 const DV='precision highp float;attribute vec4 A,B;uniform vec2 res;varying vec3 c;varying float f,sd,sz;void main(){f=0.;sd=0.;sz=0.;c=B.rgb;gl_Position=vec4(A.x/res.x*2.-1.,1.-A.y/res.y*2.,0.,1.);gl_PointSize=A.z;}';
 const UN=['res','ctr','rad','v','life','drag','grav','tail','px','t','glit','col','pc','M','hold','YS'];
 let PG={},tM,dotB,DOT=[],PXS=1;
-function initFx(mk){for(const [n,a,b] of [['s',SV,SF],['h',HV,HF],['x',TV,HF],['d',DV,HF]]){const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,a));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,b));gl.bindAttribLocation(p,0,'A');gl.bindAttribLocation(p,1,'B');gl.linkProgram(p);const u={p};UN.forEach(k=>u[k]=gl.getUniformLocation(p,k));PG[n]=u;}
-  tM=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tM);[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));dotB=gl.createBuffer();}
+function initFx(mk){for(const [n,a,b] of [['s',SV,SF],['h',HV,HF],['x',TV,HF],['d',DV,HF],['w',DV,WF],['o',DV,OF],['b',BV,BF]]){const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,a));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,b));gl.bindAttribLocation(p,0,'A');gl.bindAttribLocation(p,1,'B');gl.linkProgram(p);const u={p};UN.forEach(k=>u[k]=gl.getUniformLocation(p,k));PG[n]=u;}
+  tM=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tM);[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));dotB=gl.createBuffer();PG.qb=vb(new Float32Array([0,0,1,0,0,1,1,0,1,1,0,1].flatMap((v,i,a)=>i%2?[]:[v,a[i+1],0,0,0,0,0,0])));
+  tB=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tB);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));}
 function vb(a,ty=gl.ARRAY_BUFFER){const b=gl.createBuffer();gl.bindBuffer(ty,b);gl.bufferData(ty,a,gl.STATIC_DRAW);return b;}
 function uploadFx(){
-  PXS=Math.max(.8,cv.width/640);
+  PXS=Math.max(.8,Math.min(cv.width,cv.height*.6)/640);
   for(const s of SHELLS){const J=s.k.tail>18?22:s.k.tail>10?16:9,n=s.p.length,V=new Float32Array(n*(J+1)*16),I=new Uint16Array(n*J*6),N=[];let o=0,q=0,w=0;
     for(const p of s.p){const br=.62+.38*Math.abs(p[6]),a=[p[0],p[1],p[2],p[3]];for(let j=0;j<=J;j++)for(const sd of [-1,1]){V.set(a,o);V.set([j/J,sd,p[5]?1:0,br*(p[4]===2?1.5:1)],o+4);o+=8;}
       for(let j=0;j<J;j++){const b=w+j*2;I.set([b,b+1,b+2,b+1,b+3,b+2],q);q+=6;}w+=(J+1)*2;
@@ -100,11 +107,60 @@ function uploadFx(){
   for(const s of TXT){const N=[];for(const p of s.fine){const a=[p[0],p[1],rnd(),rnd()],b=rnd();N.push(...a,b,p[2],p[3],0);if(b<.34)for(let k=1;k<5;k++)N.push(...a,b,p[2],p[3],k);if(p[2]&&b>.86)N.push(...a,b,1,p[3],-1);}s.xb=vb(new Float32Array(N));s.nx=N.length/8;}
   const m=new Uint8Array(COLS*ROWS);for(let i=0;i<m.length;i++)m[i]=i>=COLS*HZ?0:CITY.on[i]?26:255;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tM);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,COLS,ROWS,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,m);
 }
+
+/* ---------- 유람선: 한 번 그려 두고 띄움 ---------- */
+let BT={},tB,GL_=[],GLB;
+const WF=`precision highp float;varying vec3 c;varying float f,sd,sz;void main(){vec2 q=gl_PointCoord*2.-1.;q.y*=6.5;float d=dot(q,q);if(d>1.)discard;gl_FragColor=vec4(c*(exp(-d*5.)*1.2+.12*(1.-d)),1.);}`;
+const OF=`precision highp float;varying vec3 c;varying float f,sd,sz;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;gl_FragColor=vec4(c*(exp(-d*13.)*1.2+.20*exp(-d*3.)*(1.-d)),1.);}`;
+const BV='precision highp float;attribute vec4 A,B;uniform vec2 res,ctr;uniform float rad,v;varying vec2 uv;void main(){uv=A.xy;gl_Position=vec4((ctr.x+A.x*rad)/res.x*2.-1.,1.-(ctr.y+A.y*v)/res.y*2.,0.,1.);}';
+const BF=`precision highp float;varying vec2 uv;uniform sampler2D M;uniform float t,hold;void main(){vec2 p=uv;float a=1.;
+if(hold>.5){float d=uv.y;p=vec2(uv.x+(sin(d*46.-t*3.4)*.010+sin(d*19.+t*2.1)*.014)*(.3+d*1.6),1.-d*1.02);a=(1.-d)*(1.-d)*.62*(.62+.38*sin(d*70.-t*4.));}
+vec4 k=texture2D(M,clamp(p,0.,1.));gl_FragColor=k*a;}`;
+function drawBoat(w){const h=Math.round(w*.44),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),S=w/320;x.scale(S,S);const H=h/S,wl=H-3;
+  const ln=(col,wd,...p)=>{x.strokeStyle=col;x.lineWidth=wd;x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke();},ice='#a9c8ff',warm='#ffd489';
+  const box=(a,b,ww,hh,f1,f2)=>{const g=x.createLinearGradient(0,b,0,b+hh);g.addColorStop(0,f1);g.addColorStop(1,f2);x.fillStyle=g;x.beginPath();x.moveTo(a+5,b);x.lineTo(a+ww-2,b);x.lineTo(a+ww,b+hh);x.lineTo(a,b+hh);x.closePath();x.fill();x.strokeStyle=ice;x.lineWidth=1;x.stroke();};
+  const win=(a,b,ww,hh,n,gap,al=1)=>{for(let i=0;i<n;i++){const X=a+i*(ww+gap),g=x.createLinearGradient(0,b,0,b+hh);g.addColorStop(0,'#fff3cf');g.addColorStop(1,'#ffae45');x.save();x.shadowColor='#ff9d2e';x.shadowBlur=5*S;x.globalAlpha=al*(i%5===3?.62:1);x.fillStyle=g;x.fillRect(X,b,ww,hh);x.restore();if(i%3!==1){x.fillStyle='rgba(40,22,10,.62)';x.beginPath();x.arc(X+ww*.5,b+hh*.52,1.35,0,7);x.fill();x.fillRect(X+ww*.5-1.5,b+hh*.62,3,hh*.38);}}};
+  const rail=(a,b,e)=>{ln('rgba(200,220,255,.85)',.8,[a,b-6],[e,b-6]);ln('rgba(170,200,255,.5)',.6,[a,b-3],[e,b-3]);for(let q=a;q<=e;q+=5)ln('rgba(190,214,255,.7)',.6,[q,b],[q,b-6]);};
+  // 선체
+  const hy=wl-27,g=x.createLinearGradient(0,hy,0,wl);g.addColorStop(0,'#e9f0ff');g.addColorStop(.30,'#b9cbf0');g.addColorStop(.34,'#1d3672');g.addColorStop(.82,'#0e1c46');g.addColorStop(.84,'#c5324a');g.addColorStop(1,'#6d1527');
+  x.fillStyle=g;x.beginPath();x.moveTo(6,hy-5);x.quadraticCurveTo(40,hy+1,70,hy);x.lineTo(306,hy);x.quadraticCurveTo(312,hy+14,300,wl);x.lineTo(44,wl);x.quadraticCurveTo(20,wl-8,6,hy-5);x.closePath();x.fill();x.strokeStyle='#d5e4ff';x.lineWidth=1.1;x.stroke();
+  for(let i=0;i<15;i++){const X=74+i*15;x.save();x.shadowColor='#ffb347';x.shadowBlur=5*S;x.fillStyle='#ffe0a0';x.beginPath();x.arc(X,hy+14.5,2.3,0,7);x.fill();x.restore();x.strokeStyle='#8fb0f0';x.lineWidth=.6;x.stroke();}
+  // 1·2·3층
+  box(66,hy-22,228,22,'#33528f','#1a2d5c');win(76,hy-17,10.5,12,15,3.6);
+  box(88,hy-41,188,19,'#3a5c9e','#203768');win(98,hy-37,9,11,14,3.7);rail(70,hy-22,88);rail(276,hy-22,292);
+  rail(94,hy-41,262);box(112,hy-57,52,16,'#46699f','#28427a');win(119,hy-53,8.5,8,4,2.6,.95);
+  // 옥상 사람들
+  for(let i=0;i<13;i++){const X=174+i*6.6+(i*7%3),k=hy-41;x.fillStyle=['#6d86bd','#8a6f9e','#5f7fae','#a0815f'][i%4];x.beginPath();x.arc(X,k-9.2,1.6,0,7);x.fill();x.fillRect(X-1.7,k-7.6,3.4,7.6);}
+  // 굴뚝·돛대·깃발
+  x.fillStyle='#c5324a';x.fillRect(262,hy-54,11,13);x.fillStyle='#e9f0ff';x.fillRect(262,hy-50,11,3);
+  ln('#c9dbff',1.4,[140,hy-57],[140,8]);ln('#c9dbff',.9,[133,20],[147,20]);ln('#c9dbff',1,[286,hy-22],[286,hy-46]);x.fillStyle='#ff6b81';x.beginPath();x.moveTo(286,hy-46);x.lineTo(300,hy-42);x.lineTo(286,hy-38);x.fill();
+  // 뱃머리 난간과 이름
+  for(let q=0;q<9;q++)ln('rgba(200,220,255,.75)',.6,[14+q*6,hy-4+q*.45],[14+q*6,hy-12+q*.45]);ln('rgba(210,228,255,.9)',.8,[12,hy-12],[66,hy-8]);
+  // 전구 줄
+  const L=[],cat=(a,b,e,f,n,sag)=>{x.strokeStyle='rgba(180,200,240,.45)';x.lineWidth=.5;x.beginPath();for(let i=0;i<=n;i++){const q=i/n,X=a+(e-a)*q,Y=b+(f-b)*q+sag*4*q*(1-q);i?x.lineTo(X,Y):x.moveTo(X,Y);if(i&&i<n)L.push([X/320,Y/H]);}x.stroke();};cat(10,hy-10,140,10,17,9);cat(140,10,286,hy-46,19,10);
+  return{c,w,h,L};}
+function boatTex(){const base=Math.min(cv.width,cv.height*.6);BT=drawBoat(Math.round(base*.30));gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tB);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,BT.c);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  // 윤슬 자리: 물가 쪽은 촘촘, 앞쪽은 큼직
+  GL_=[];const n=Math.min(8000,Math.round(5200*Math.max(1,cv.width/base)));for(let i=0;i<n;i++){const d=Math.pow(rnd(),1.45);GL_.push([rnd(),d,rnd()*6.283,1.1+2.6*rnd(),rnd(),rnd()]);}GLB=new Float32Array(n*8);}
+function water(t){ // 윤슬 + 배
+  const y0=HZ*chh,wh=cv.height-y0,lw3=LW*3;let o=0;
+  for(const g of GL_){const d=g[1],s=Math.sin(t*g[3]+g[2])*.6+Math.sin(t*g[3]*1.71+g[2]*2.3)*.4;if(s<.12)continue;const k=(s-.12)/.88,xx=g[0]*cv.width+Math.sin(t*.8+d*30+g[2])*PXS*(2+7*d),yy=y0+(.012+d*.985)*wh;
+    const lx=cl(xx/cw/3|0,0,LW-1),ly=Math.max(0,((HZ-1-d*HZ*.95)/3)|0),q=(ly*LW+lx)*3,q2=(Math.max(0,ly-2)*LW+lx)*3,R0=LR[q]*.6+LR[q2]*.4,G0=LR[q+1]*.6+LR[q2+1]*.4,B0=LR[q+2]*.6+LR[q2+2]*.4;
+    const near=Math.exp(-d*9),a=Math.pow(k,2.2)*(.55+.9*g[4]),m=15;let cr=.07+near*.62+R0*m,cg=.10+near*.46+G0*m,cb=.20+near*.30+B0*m;{const L=(cr+cg+cb)/3;cr=Math.max(0,L+(cr-L)*2.1);cg=Math.max(0,L+(cg-L)*2.1);cb=Math.max(0,L+(cb-L)*2.1);}const mx=Math.max(cr,cg,cb);if(mx>1.5){const z=1.5/mx;cr*=z;cg*=z;cb*=z;}const wt=k*k*k*.22*mx;
+    GLB[o]=xx;GLB[o+1]=yy;GLB[o+2]=PXS*(6+21*d)*(.5+.8*g[5]);GLB[o+3]=0;GLB[o+4]=(cr+wt)*a;GLB[o+5]=(cg+wt)*a;GLB[o+6]=(cb+wt)*a;GLB[o+7]=0;o+=8;}
+  gl.blendFunc(gl.ONE,gl.ONE);useP('w',dotB,t);gl.bufferData(gl.ARRAY_BUFFER,GLB.subarray(0,o),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,o/8);
+  const bx=cv.width*(.69+.085*Math.exp(-Math.max(0,t)/12)),wy=y0+wh*.165+Math.sin(t*1.15)*PXS*1.1;
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);let u=useP('b',PG.qb,t);gl.uniform1i(u.M,4);gl.uniform1f(u.rad,BT.w);gl.uniform2f(u.ctr,bx,wy-PXS);gl.uniform1f(u.v,BT.h*.85);gl.uniform1f(u.hold,1);gl.drawArrays(gl.TRIANGLES,0,6);
+  gl.uniform2f(u.ctr,bx,wy-BT.h);gl.uniform1f(u.v,BT.h);gl.uniform1f(u.hold,0);gl.drawArrays(gl.TRIANGLES,0,6);
+  // 전구 반짝임, 물살
+  const D=[],CC=[[1,.78,.40],[1,.45,.50],[.55,.80,1],[.60,1,.70]];BT.L.forEach((p,i)=>{const z=.65+.45*Math.sin(t*3+i*1.9),c=CC[i%4];D.push(bx+p[0]*BT.w,wy-BT.h+p[1]*BT.h,PXS*7,0,c[0]*z,c[1]*z,c[2]*z,0);});gl.blendFunc(gl.ONE,gl.ONE);useP('o',dotB,t);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(D),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,D.length/8);
+  const E=[];for(let i=0;i<70;i++){const q=(i*.618+t*.09)%1,z=(1-q)*(.35+.4*Math.abs(Math.sin(i*3.7+t*2.6)));E.push(bx+BT.w*(.10+q*1.15)+Math.sin(i*9.1)*3,wy+PXS*(-1+(i%5)*2.4*(.3+q)),PXS*(9+9*Math.abs(Math.sin(i*5.3))),0,z*.75,z*.88,z,0);}useP('w',dotB,t);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(E),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,E.length/8);
+}
 function freeFx(){for(const s of [...SHELLS,...TXT])for(const k of ['vb','ib','hb','xb'])if(s[k])gl.deleteBuffer(s[k]);}
 function useP(n,b,t){const u=PG[n];gl.useProgram(u.p);gl.uniform2f(u.res,cv.width,cv.height);gl.uniform1i(u.M,3);gl.uniform1f(u.px,PXS);gl.uniform1f(u.t,t);bindB(b);return u;}
 function bindB(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(0,4,gl.FLOAT,false,32,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,32,16);}
 function fx(t){
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.enableVertexAttribArray(1);const YS=ROWS/160;
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.enableVertexAttribArray(1);const YS=ROWS/160;water(t);gl.blendFunc(gl.ONE,gl.ONE);
   for(const s of SHELLS){const v=t-s.t;if(v<0||v>s.life*1.2)continue;for(const n of ['s','h']){const u=useP(n,n==='s'?s.vb:s.hb,t);gl.uniform2f(u.ctr,s.x*cw,s.y*chh);gl.uniform1f(u.rad,s.rad*cw);gl.uniform1f(u.v,v);gl.uniform1f(u.life,s.life);gl.uniform1f(u.drag,s.k.drag);gl.uniform1f(u.grav,2.0*s.k.g*YS*chh);gl.uniform1f(u.tail,s.k.tail*s.k.gap*1.15);gl.uniform1f(u.glit,s.kind==='willow'||s.kind==='palm'?1:s.kind==='mum'?.45:0);gl.uniform3fv(u.col,s.col);gl.uniform3fv(u.pc,s.pc);
     if(n==='s'){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,s.ib);gl.drawElements(gl.TRIANGLES,s.ni,gl.UNSIGNED_SHORT,0);}else gl.drawArrays(gl.POINTS,0,s.nh);}}
   for(const s of TXT){const v=t-s.t;if(v<0||v-s.hold>1.6)continue;const u=useP('x',s.xb,t);gl.uniform2f(u.ctr,s.cx*cw,s.cy*chh);gl.uniform1f(u.v,v);gl.uniform1f(u.hold,s.hold);gl.uniform1f(u.YS,YS);gl.uniform3fv(u.col,s.cols[0]);gl.uniform3fv(u.pc,s.multi?s.cols[1]:s.cols[0]);gl.drawArrays(gl.POINTS,0,s.nx);}
@@ -149,7 +205,7 @@ function shell(t,x,y,rad,col,kind='mum',o={}){
 /* 글자체: ko=한글, en=숫자·영어, hny=영어 인사 줄 나눔 */
 const FT={ko:'700 S "Gowun Batang"',en:'700 S "Dancing Script"',hny:['Happy','New Year'],fat:.03};
 function textPts(lines,maxW,maxH){ // maxW·maxH는 칸 단위 → 화면 점 단위로 촘촘하게
-  const st=Math.max(1,cv.width/330),FW=Math.ceil(cv.width/st),FH=Math.ceil(cv.height/st),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=FW;c.height=FH;maxW=maxW*cw/st;maxH=maxH*chh/st;
+  const st=Math.max(1,Math.min(cv.width,cv.height*.6)/330),FW=Math.ceil(cv.width/st),FH=Math.ceil(cv.height/st),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=FW;c.height=FH;maxW=maxW*cw/st;maxH=maxH*chh/st;
   const ko=/[ㄱ-힣]/.test(lines.join('')),F=s=>(ko?FT.ko:FT.en).replace('S',s+'px')+',"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   const M=f=>{x.font=F(f);return lines.map(l=>{const m=x.measureText(l);return{w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,l:m.actualBoundingBoxLeft,u:m.actualBoundingBoxAscent,d:m.actualBoundingBoxDescent};});};
   let fs=100,m=M(fs);const gap=.10,tall=q=>q.reduce((z,k)=>z+k.u+k.d,0)+gap*fs*(lines.length-1);x.textBaseline='alphabetic';x.textAlign='left';
@@ -182,7 +238,7 @@ function build(){
   [[.18,.26,.56,'rose','mum','white'],[.83,.24,.58,'sky','mum','gold'],[.32,.50,.46,'mint','peony','white'],[.70,.48,.50,'vio','peony','pink'],[.10,.56,.34,'org','palm'],[.90,.56,.34,'pink','palm']].forEach((s,i)=>shell(T.finale+.32+i*.24,X(s[0]),Y(s[1]),U*s[2],s[3],s[4],{pistil:s[5]}));
   shell(T.finale+2.0,X(.5),Y(.34),U*1.1,'gold','willow',{pistil:'white',n:330,life:4.6});
   textShell(21.6,999,['2027'],Y(.31),COLS*.82,HZ*.28,['gold']);
-  city();uploadFx();
+  city();uploadFx();boatTex();
 }
 /* ---------- 서울 야경: 산 능선 → 뒷건물 → 언덕과 타워 → 앞건물 → 분수 다리 ---------- */
 let DK=0;
@@ -272,11 +328,9 @@ function draw(t){
   const WH=ROWS-HZ,RC=[126,45,61,95,45];for(let r=0;r<WH;r++){const d=r/WH,src=HZ-1-Math.min(HZ-1,r*HZ/WH*.96|0),j0=src*COLS,j1=Math.max(0,src-1)*COLS,amp=.7+d*5.5,row=1.25*(1-d*.42)*(.68+.32*Math.sin(r*2.4+t*1.1));
     for(let c=0;c<COLS;c++){const wv=Math.sin(c*.16+r*1.9+t*2.2)+Math.sin(c*.05-r*.8-t*1.4),sc=c+Math.sin(r*1.3+t*2+c*.03)*amp|0,i=(HZ+r)*COLS+c;let a=0,g=0,b=0;
       if(sc>1&&sc<COLS-2){const m=row*(.62+.38*wv);a=(SR[j0+sc]*.5+SR[j1+sc]*.25+SR[j0+sc-1]*.25)*m;g=(SG[j0+sc]*.5+SG[j1+sc]*.25+SG[j0+sc-1]*.25)*m;b=(SB[j0+sc]*.5+SB[j1+sc]*.25+SB[j0+sc-1]*.25)*m;}
-      const s=Math.max(0,wv-.7)*.085*(1-d*.5);R[i]=Math.max(0,a)+s*.5+fr*.035*Math.max(0,wv);G[i]=Math.max(0,g)+s*.85+fg*.035*Math.max(0,wv);B[i]=Math.max(0,b)+s*1.7+.02+fb*.035*Math.max(0,wv);K[i]=RC[(c*3+r*7)%5];}}
+      a*=.42;g*=.42;b*=.42;const s=Math.max(0,wv-.7)*.06*(1-d*.5);R[i]=Math.max(0,a)+s*.5+fr*.035*Math.max(0,wv);G[i]=Math.max(0,g)+s*.85+fg*.035*Math.max(0,wv);B[i]=Math.max(0,b)+s*1.7+.02+fb*.035*Math.max(0,wv);K[i]=RC[(c*3+r*7)%5];}}
   // 다리 무지개 분수 (강물 위로 떨어짐)
   const fe=HZ+Math.round(WH*.085),x0=COLS*.04,x1=COLS*.96;for(let c=x0|0;c<x1;c++){if(c%26<3)continue;const hu=(c/COLS*1.15+t*.05)%1*6,hr=cl(Math.abs(hu-3)-1),hg=cl(2-Math.abs(hu-2)),hb=cl(2-Math.abs(hu-4));for(let y=DK+3;y<fe;y++){const f=(y-DK-3)/(fe-DK-3),nn=Math.sin(c*2.7+Math.sin(c*.9)*3+(y*.55-t*15)),l=(nn>-.1?.55+.5*nn:.10)*(1-f*.45)*.62;const i=y*COLS+c;if(l<.09)continue;R[i]=R[i]*.4+(hr*.8+.18)*l;G[i]=G[i]*.4+(hg*.8+.18)*l;B[i]=B[i]*.4+(hb*.8+.24)*l;K[i]=f>.9?(c%2?42:46):nn>.5?124:nn>0?33:58;}}
-  // 유람선
-  {const bx=((COLS*1.1-t*2.1)%(COLS*1.3)+COLS*1.3)%(COLS*1.3)-COLS*.12|0,by=HZ+(WH*.17|0),S=["        _i__i_        ","   ___/o o o o\\____   "," _/ o o o o o o o o\\_ ","\\____________________/ "];S.forEach((ln,r)=>[...ln].forEach((ch,q)=>{const x=bx+q,y=by+r;if(ch===' '||x<0||x>=COLS||y>=ROWS)return;const i=y*COLS+x,o=ch==='o'||ch==='i',l=o?1.25+.2*Math.sin(t*3+q):.62;R[i]=(o?1:.7)*l;G[i]=(o?.74:.8)*l;B[i]=(o?.34:1)*l;K[i]=ch.charCodeAt(0);}));}
   paint.now=t;paint();
 }
 function paint(){
@@ -293,6 +347,11 @@ function paint(){
 const CPS=14,parts=[DATA.t?`To. ${DATA.t}`:'',DATA.m,DATA.f?`From. ${DATA.f}`:''].map(s=>[...s]);
 const END=T.msg+parts.reduce((a,b)=>a+b.length,0)/CPS+1.2;
 function text(t){let n=Math.max(0,(t-T.msg)*CPS|0);[$('mTo'),$('mBody'),$('mFrom')].forEach((e,i)=>{const s=parts[i].slice(0,Math.max(0,n)).join('');n-=parts[i].length;if(e.textContent!==s)e.textContent=s;});$('end').classList.toggle('show',t>Math.max(END,23.4));}
+
+/* ---------- 아래 코드 칸: 화면에서 일어나는 일을 코드로 타이핑 ---------- */
+const JS=x=>JSON.stringify(x),one=[...DATA.m.replace(/\s+/g,' ')],CODE=[[-9,'const seoul = new Night(2027)'],[.05,'for (const n of [3, 2, 1]) count(n)'],[2.5,'firework({ type: "willow", color: "gold" })'],[4.7,'sky.write("2027")'],[8.1,'sky.write("Happy New Year")'],[12.1,'sky.write('+JS(DATA.t||'당신에게')+')'],[15.7,'finale({ shells: 8 })'],[17.6,'letter.type('+JS(one.length>18?one.slice(0,17).join('')+'…':one.join(''))+')'],[19.8,'snow.start()'],[21.2,'sky.write("2027", { forever: true })']];
+const hl=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/("(?:[^"\\]|\\.)*"?)|\b(const|new|for|of|true)\b|\b(\d+)\b|([A-Za-z_]+)(?=\()/g,(m,a,b,c,d)=>a?`<span class="cs">${a}</span>`:b?`<span class="ck">${b}</span>`:c?`<span class="cd">${c}</span>`:`<span class="cf">${d}</span>`);
+let codeH='';function code(t){let k=0;while(k+1<CODE.length&&t>=CODE[k+1][0])k++;let h='';for(let i=Math.max(0,k-1);i<=k;i++){const f=[...CODE[i][1]],n=i<k?999:Math.max(0,(t-CODE[i][0])*30|0);h+=`<div class="${i===k?'cur':''}"><span class="n">${i+1}</span>${hl(f.slice(0,n).join(''))}${i===k&&(n<f.length||(t*2|0)%2===0)?'<span class="cc"></span>':''}</div>`;}if(h!==codeH){codeH=h;$('lines').innerHTML=h;}}
 
 /* ---------- 소리: 전부 코드로 만든 소리 (남의 음원 없음) ---------- */
 function score(ac,out){ // 0초 기준 예약
@@ -315,11 +374,11 @@ function sound(){const C=window.AudioContext||window.webkitAudioContext;if(!C)re
 $('snd').onclick=()=>{muted=!muted;if(mg)mg.gain.value=muted?0:.8;$('snd').textContent=muted?'무음':'소리';};
 
 let t0=null;const Q=new URLSearchParams(location.search),CAP=Q.has('cap');if(CAP)document.documentElement.classList.add('cap');
-function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;const t=t0===null?-1:now-t0;draw(t===-1?(now%1000)*0-1:t);if(t0!==null)text(t);}
+function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;const t=t0===null?-1:now-t0;draw(t===-1?(now%1000)*0-1:t);code(t);if(t0!==null)text(t);}
 function start(){t0=performance.now()/1000;$('end').classList.remove('show');sound();}
 $('open').onclick=()=>{$('gate').classList.add('hide');start();};$('replay').onclick=start;
 $('mine').onclick=()=>location.href=new URL('./',location.href).href.split('?')[0];
 addEventListener('resize',resize);resize();
 const fontReady=Promise.all([document.fonts.load(FT.ko.replace('S','40px'),[DATA.t,DATA.f,DATA.m,'당신에게 새해 도착'].join('')),document.fonts.load(FT.en.replace('S','40px'),'Happy New Year 0123')]).then(()=>resize()).catch(()=>{});
-if(CAP){window.seek=t=>{draw(t);text(t);return sparks;};seek(0);}else loop();
+if(CAP){window.seek=t=>{draw(t);text(t);code(t);return sparks;};seek(0);}else loop();
 </script></body></html>
