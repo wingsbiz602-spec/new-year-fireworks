@@ -83,8 +83,8 @@ void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;gl_FragC
 /* 글자 불꽃: A=자리·난수2, B=난수·가장자리·줄·꼬리순번(-1 떨어지는 불티) */
 const TV=`precision highp float;attribute vec4 A,B;uniform vec2 res,ctr;uniform float v,hold,px,t,YS;uniform vec3 col,pc;varying vec3 c;varying float f,sd,sz;
 void main(){f=0.;sd=0.;sz=0.;float out_=(v-hold)*1.8,lag=max(0.,B.w);float q0=clamp(v/(.30+.30*A.z),0.,1.),q=1.-pow(1.-q0,3.);q=max(0.,q-lag*.035);vec2 p=ctr+A.xy*q;
-float sh=.5+.5*sin(t*6.+A.w*44.),sw=exp(-pow((A.x/res.x+.5-(mod(v*.42,1.7)-.3))*8.,2.)),l=(B.y>.5?.34+.42*sh:.66+.40*sh)*(.55+.6*B.x);
-vec3 b=mix(col,pc,step(.5,B.z));b=mix(b*vec3(1.,1.12,1.25),b*vec3(1.,.80,.66),clamp(A.y/(res.y*.16)+.5,0.,1.));float wh=.10+sw*.6+exp(-v*3.6)*.7,s=1.55+1.3*fract(A.w*9.1);
+float sh=.5+.5*sin(t*6.+A.w*44.),sw=exp(-pow((A.x/res.x+.5-(mod(v*.42,1.7)-.3))*8.,2.)),l=(B.y>.5?.66+.36*sh:.92+.36*sh)*(.80+.42*B.x);
+vec3 b=mix(col,pc,step(.5,B.z));b=mix(b*vec3(1.,1.12,1.25),b*vec3(1.,.92,.82),clamp(A.y/(res.y*.16)+.5,0.,1.));float wh=.26+sw*.5+exp(-v*3.6)*.7,s=1.75+1.3*fract(A.w*9.1);
 if(fract(B.x*31.7)>.972){s*=2.2;l*=.5+1.5*sh;wh+=.45;}
 if(B.w>.5){l*=q0<.995?.42*(1.-lag/6.):0.;}
 if(B.w<-.5){float g=fract(v*.42+A.z*3.);p+=vec2(sin(g*7.+A.z*9.)*px*7.,g*g*px*95.);l=v>.6&&out_<0.?(1.-g)*.85*(.3+.7*sh):0.;s*=.8;}
@@ -191,7 +191,7 @@ function haze(x,y,rad,r,g,b){const X=x/3,Y=y/3,q=rad/3,qy=q*.667;for(let j=Math.
 
 /* ---------- 장면표 (초) ---------- */
 const T={n3:.25,n2:1.0,n1:1.75,first:2.5,y:4.0,hny:6.0,name:8.0,finale:10.5,snow:14.2,msg:11.2,last:14.5};
-const COL={blush:[1,.50,.62],sun:[1,.80,.42],gold:[1,.66,.24],rose:[1,.22,.38],sky:[.28,.62,1],mint:[.22,1,.56],vio:[.70,.38,1],white:[1,.95,.86],org:[1,.42,.14],pink:[1,.52,.72]};
+const COL={blush:[1,.56,.70],sun:[1,.86,.50],gold:[1,.66,.24],glow:[1,.76,.36],rose:[1,.22,.38],sky:[.28,.62,1],mint:[.22,1,.56],vio:[.70,.38,1],white:[1,.95,.86],org:[1,.42,.14],pink:[1,.52,.72]};
 /* 불꽃 종류: peony 둥근 꽃 · mum 국화(긴 꼬리) · willow 버들 · ring 고리 · palm 야자 */
 const KIND={peony:{tail:7,gap:.028,drag:3.4,g:1.2,life:2.0},mum:{tail:18,gap:.034,drag:2.7,g:1.3,life:2.7},willow:{tail:26,gap:.05,drag:2.2,g:2.5,life:4.2},ring:{tail:5,gap:.03,drag:3.2,g:.9,life:1.7},palm:{tail:24,gap:.032,drag:2.5,g:2.6,life:2.6},fan:{tail:22,gap:.026,drag:2.0,g:1.5,life:1.7}};
 function shell(t,x,y,rad,col,kind='mum',o={}){
@@ -224,15 +224,15 @@ function build(){
   const X=f=>COLS*f,Y=f=>HZ*f,U=Math.min(COLS*.5,HZ*.62);
   for(let i=0;i<330;i++){const m=rnd();STARS.push([rnd()*COLS|0,rnd()*HZ*.8|0,rnd()*6.28,m>.97?.85:m>.8?.42:.10+.16*rnd(),rnd()<.3?1:0]);}
   for(let i=0;i<620;i++){const z=rnd();FLAKES.push([rnd()*COLS,rnd(),.03+.10*z,rnd()*6.28,.18+.9*z*z,z]);}
-  [['3',T.n3],['2',T.n2],['1',T.n1]].forEach(([s,t])=>textShell(t,.36,[s],Y(.36),COLS*.5,HZ*.34,['gold']));
+  [['3',T.n3],['2',T.n2],['1',T.n1]].forEach(([s,t])=>textShell(t,.36,[s],Y(.36),COLS*.5,HZ*.34,['glow']));
   shell(T.first,X(.5),Y(.36),U*1.12,'white','mum',{pistil:'white',n:420,life:2.6,rb:1});shell(T.first+.35,X(.15),Y(.60),U*.36,'gold','mum',{pistil:'white'});shell(T.first+.55,X(.86),Y(.60),U*.36,'gold','mum',{pistil:'white'});
-  textShell(T.y,1.15,['2027'],Y(.32),COLS*.60,HZ*.24,['gold']);
+  textShell(T.y,1.15,['2027'],Y(.32),COLS*.60,HZ*.24,['glow']);
   shell(T.y+.25,X(.16),Y(.64),U*.34,'rose','peony',{pistil:'white'});shell(T.y+.5,X(.84),Y(.62),U*.36,'mint','peony',{pistil:'gold'});shell(T.y+1.0,X(.60),Y(.66),U*.30,'vio','ring');shell(T.y+1.05,X(.60),Y(.66),U*.20,'pink','peony');
   textShell(T.hny,1.1,FT.hny,Y(.30),COLS*.78,HZ*.42,['blush','sun']);
   shell(T.hny+.25,X(.82),Y(.71),U*.32,'gold','palm');shell(T.hny+.5,X(.13),Y(.71),U*.28,'vio','peony',{pistil:'white'});shell(T.hny+1.0,X(.64),Y(.73),U*.22,'mint','mum');
   const nm=splitName(DATA.t||'당신에게');
   shell(T.name-.12,X(.5),Y(.33),U*.92,'pink','ring',{n:150});shell(T.name-.12,X(.5),Y(.33),U*.78,'white','ring',{n:110});shell(T.name+.5,X(.13),Y(.17),U*.22,'gold','mum',{pistil:'white'});shell(T.name+.75,X(.88),Y(.15),U*.24,'vio','peony',{pistil:'white'});
-  textShell(T.name,1.75,nm,Y(.33),COLS*(nm.length>1?.58:.60),HZ*(nm.length>2?.30:nm.length>1?.235:.155),['gold']);
+  textShell(T.name,1.75,nm,Y(.33),COLS*(nm.length>1?.58:.60),HZ*(nm.length>2?.30:nm.length>1?.235:.155),['glow']);
   shell(T.name+.9,X(.15),Y(.70),U*.32,'sky','peony',{pistil:'white'});shell(T.name+1.3,X(.84),Y(.69),U*.34,'rose','mum',{pistil:'gold'});
   // 피날레 1: 다리에서 부채꼴로 솟는 불기둥이 좌우로 번짐
   [[.5,0,'gold'],[.32,.12,'rose'],[.68,.12,'sky'],[.14,.24,'vio'],[.86,.24,'mint'],[.23,.75,'gold'],[.41,.75,'pink'],[.59,.75,'pink'],[.77,.75,'gold'],[.05,.87,'org'],[.95,.87,'org']].forEach(q=>shell(T.finale+q[1],X(q[0]),HZ*.97,U*.95,q[2],'fan'));
@@ -243,7 +243,7 @@ function build(){
   shell(T.finale+1.5,X(.5),Y(.34),U*1.30,'white','mum',{pistil:'white',n:480,life:2.5,rb:2});shell(T.finale+1.55,X(.5),Y(.34),U*.86,'white','ring',{n:120});
   // 피날레 4: 하늘을 덮는 황금 버들 세 송이
   shell(T.finale+2.4,X(.17),Y(.34),U*.78,'gold','willow',{pistil:'white',n:190,life:3.4});shell(T.finale+2.4,X(.83),Y(.34),U*.78,'gold','willow',{pistil:'white',n:190,life:3.4});shell(T.finale+2.55,X(.5),Y(.26),U*1.30,'gold','willow',{pistil:'white',n:380,life:3.8});
-  textShell(T.last,999,['2027'],Y(.32),COLS*.60,HZ*.24,['gold']);
+  textShell(T.last,999,['2027'],Y(.32),COLS*.60,HZ*.24,['glow']);
   city();uploadFx();boatTex();
 }
 /* ---------- 서울 야경: 산 능선 → 뒷건물 → 언덕과 타워 → 앞건물 → 분수 다리 ---------- */
