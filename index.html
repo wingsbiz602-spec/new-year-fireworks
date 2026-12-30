@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>🎆 새해 불꽃놀이 보내기</title>
+<meta property="og:title" content="🎆 새해 불꽃놀이 보내기">
+<meta property="og:description" content="이름이랑 한마디만 쓰면, 밤하늘에 이름이 터지는 불꽃놀이를 카톡으로 보낼 수 있어요.">
+<meta property="og:image" content="https://wingsbiz602-spec.github.io/new-year-fireworks/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://wingsbiz602-spec.github.io/new-year-fireworks/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05070d">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+  html,body{min-height:100%;background:#05070d;color:#e8ecf3;
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-tap-highlight-color:transparent}
+  #bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+  main{position:relative;z-index:1;max-width:440px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px 40px}
+  .kicker{font:600 11px var(--mono);color:#7d8799;letter-spacing:.14em;text-align:center}
+  h1{font-size:27px;font-weight:800;text-align:center;line-height:1.35;margin:10px 0 6px;word-break:keep-all}
+  h1 em{font-style:normal;color:#f3c25b}
+  .sub{text-align:center;color:#9aa3b2;font-size:14px;line-height:1.6;margin-bottom:22px;word-break:keep-all}
+  pre.tree{font:600 12px/1.05 var(--mono);color:#3f9a5e;text-align:center;margin:2px 0 14px}
+  pre.tree b{color:#f3c25b;font-weight:600}
+  .card{background:rgba(14,20,32,.82);border:1px solid #1c2536;border-radius:18px;padding:18px;backdrop-filter:blur(6px)}
+  label{display:block;font-size:13px;font-weight:700;color:#cfd6e2;margin:14px 0 7px}
+  label:first-child{margin-top:0}
+  label span{font-weight:500;color:#6c7688;font-size:12px;margin-left:4px}
+  input,textarea{width:100%;background:#0a0e16;border:1px solid #243047;border-radius:12px;color:#fff;font-size:16px;padding:13px 14px;font-family:inherit;outline:none}
+  input:focus,textarea:focus{border-color:#f3c25b}
+  textarea{resize:none;height:86px;line-height:1.5}
+  .count{text-align:right;font:500 11px var(--mono);color:#5d6678;margin-top:5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chips button{background:#121a28;border:1px solid #243047;color:#b8c0cd;border-radius:999px;padding:7px 11px;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:18px}
+  .primary{background:#f3c25b;color:#1a1204;box-shadow:0 0 30px rgba(243,194,91,.25)}
+  .primary:disabled{opacity:.4;box-shadow:none}
+  #done{display:none;margin-top:16px}
+  #done.show{display:block}
+  .ok{text-align:center;font-weight:800;font-size:17px;margin-bottom:12px}
+  .link{font:500 12px var(--mono);color:#8fa0b8;background:#0a0e16;border:1px dashed #2a3650;border-radius:10px;padding:11px;word-break:break-all;max-height:64px;overflow:hidden}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .row .btn{margin-top:0;font-size:14.5px;padding:14px}
+  .kakao{background:#fee500;color:#191600}
+  .ghost{background:#141c2a;color:#e8ecf3;border:1px solid #243047}
+  .tip{color:#6c7688;font-size:12px;text-align:center;margin-top:12px;line-height:1.6}
+  #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#f3c25b;color:#1a1204;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px;opacity:0;transition:.3s;z-index:9}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+  footer{text-align:center;color:#4c5567;font:500 11px var(--mono);margin-top:26px}
+  html.locked main.maker{display:none}
+  html:not(.locked) #lock{display:none}
+  #lock{position:relative;z-index:1;max-width:440px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 20px 40px;text-align:center}
+  #lock h1{font-size:24px}
+  #lock ol{list-style:none;text-align:left;margin:22px 0 6px;display:flex;flex-direction:column;gap:10px}
+  #lock li{background:rgba(14,20,32,.82);border:1px solid #1c2536;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.5;display:flex;gap:12px;align-items:flex-start;word-break:keep-all}
+  #lock li b{flex:0 0 26px;height:26px;border-radius:50%;background:#f3c25b;color:#1a1204;display:grid;place-items:center;font:800 13px var(--mono)}
+  #lock li em{font-style:normal;color:#f3c25b;font-weight:800}
+  .insta{background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af);color:#fff;text-decoration:none;display:block}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<section id="lock">
+  
+  <h1>새해 불꽃놀이는<br><em>인스타 DM 링크</em>로 만들 수 있어요</h1>
+  
+  <ol>
+    <li><b>1</b><span>인스타 <em>@wingsbiz.official</em> 을 팔로우해요</span></li>
+    <li><b>2</b><span>불꽃놀이 릴스에 <em>'불꽃'</em> 라고 댓글을 남겨요</span></li>
+    <li><b>3</b><span>DM으로 온 링크를 누르면 바로 만들 수 있어요</span></li>
+  </ol>
+  <a class="btn insta" href="https://www.instagram.com/wingsbiz.official/">인스타에서 링크 받기</a>
+  <footer>이미 DM 링크를 받았다면 그 링크로 다시 열어 주세요</footer>
+</section>
+<main class="maker">
+  
+  <h1>밤하늘에 터지는 이름,<br><em>카톡으로 보내는 불꽃놀이</em></h1>
+  <p class="sub">받는 사람이 링크를 열면<br>2027 불꽃과 함께 이름이 터지고 메시지가 떠요.</p>
+
+  <div class="card">
+    <label for="to">받는 사람 <span>최대 12자</span></label>
+    <input id="to" maxlength="12" placeholder="예: 엄마, 지민이, 우리 팀">
+    <label for="from">보내는 사람 <span>최대 12자</span></label>
+    <input id="from" maxlength="12" placeholder="예: 막내, 수현">
+    <label for="msg">한마디 <span>최대 60자</span></label>
+    <textarea id="msg" maxlength="60" placeholder="새해 복 많이 받아요"></textarea>
+    <div class="count"><span id="cnt">0</span>/60</div>
+    <div class="chips" id="chips">
+      <button type="button">새해 복 많이 받아요</button>
+      <button type="button">새해에도 건강하게, 사랑해요</button>
+      <button type="button">늘 고마워, 새해에도 잘 부탁해</button>
+      <button type="button">새해엔 다 잘될 거예요</button>
+      <button type="button">좋은 일만 가득한 2027 되세요</button>
+      <button type="button">새해엔 자주 보자</button>
+    </div>
+    <button class="btn primary" id="make" disabled>불꽃 링크 만들기</button>
+    <div id="done">
+      <div class="ok">불꽃이 준비됐어요</div>
+      <div class="link" id="link"></div>
+      <div class="row">
+        <button class="btn kakao" id="kgift">카톡으로 보내기</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="share" style="display:none">다른 앱으로</button>
+        <button class="btn ghost" id="copy">링크 복사</button>
+        <button class="btn ghost" id="preview">내가 먼저 보기</button>
+      </div>
+      <button id="video" style="display:none"></button>
+      <p class="tip">'카톡으로 보내기'를 누르면 카카오톡이 열리고 친구를 고르면 돼요.</p>
+    </div>
+  </div>
+  <footer>메시지는 링크 안에만 담겨요 · 서버에 저장하지 않아요</footer>
+</main>
+<div id="toast"></div>
+<script>
+/* DM 링크 잠금: ?k=코드 (코드는 해시로만 보관, 바꿀 땐 KEYS에 새 해시 추가·옛 해시 삭제) */
+(async()=>{
+  const KEYS=['196239e37f276a9e173bb728c9e13cb3b0908bf17f9d32fcc20f72938c5cf04c'];
+  const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const q=new URLSearchParams(location.search).get('k');
+  try{
+    if(q&&KEYS.includes(await sha(q))){localStorage.setItem('nf_k',await sha(q));history.replaceState(null,'',location.pathname);}
+    if(KEYS.includes(localStorage.getItem('nf_k'))) document.documentElement.classList.remove('locked');
+  }catch(e){}
+})();
+</script>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js" crossorigin="anonymous"></script>
+<script>
+const KAKAO_KEY="8479f0be51ae95234527a8cde52ef11c";
+try{ if(window.Kakao&&!Kakao.isInitialized()) Kakao.init(KAKAO_KEY);}catch(e){}
+const $=id=>document.getElementById(id);
+const to=$('to'),from=$('from'),msg=$('msg'),make=$('make');
+function check(){ $('cnt').textContent=[...msg.value].length; make.disabled=!(to.value.trim()&&from.value.trim()&&msg.value.trim()); $('done').classList.remove('show'); }
+[to,from,msg].forEach(e=>e.addEventListener('input',check));
+$('chips').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){msg.value=e.target.textContent;check();}});
+function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+let URLV='';
+make.onclick=()=>{
+  const o={t:to.value.trim(),f:from.value.trim(),m:msg.value.trim().replace(/\r/g,'').replace(/\n{2,}/g,'\n').split('\n').slice(0,4).join('\n')};
+  URLV=new URL('fire.html',location.href).href.split('#')[0].split('?')[0]+'?d='+enc(o);
+  $('link').textContent=URLV; $('done').classList.add('show');
+  $('done').scrollIntoView({behavior:'smooth',block:'center'});
+};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800);}
+async function copy(){try{await navigator.clipboard.writeText(URLV);}catch(e){const ta=document.createElement('textarea');ta.value=URLV;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}toast('링크를 복사했어요. 카톡에 붙여넣으세요');}
+$('copy').onclick=copy;
+$('share').onclick=async()=>{
+  const data={title:'🎆 새해 불꽃놀이가 도착했어요',text:`${to.value.trim()}님에게 ${from.value.trim()}님이 새해 불꽃놀이를 보냈어요 🎆`,url:URLV};
+  if(navigator.share){try{await navigator.share(data);}catch(e){} } else copy();
+};
+$('kgift').onclick=()=>{
+  const t=to.value.trim(),f=from.value.trim();
+  if(!(window.Kakao&&Kakao.isInitialized())){copy();return;}
+  Kakao.Share.sendDefault({objectType:'feed',
+    content:{title:`🎆 ${t}님, ${f}님이 새해 불꽃놀이를 보냈어요`,description:'눌러서 열어 보세요. 밤하늘에 이름이 터져요.',
+      imageUrl:new URL('og.png',location.href).href,imageWidth:1200,imageHeight:630,link:{mobileWebUrl:URLV,webUrl:URLV}},
+    buttons:[{title:'불꽃 켜기',link:{mobileWebUrl:URLV,webUrl:URLV}}]});
+};
+function openOutside(u){
+  const ua=navigator.userAgent||'';
+  if(/KAKAOTALK/i.test(ua)){ location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u); return true; }
+  if(/Android/i.test(ua)&&/(Instagram|FBAN|FBAV|NAVER|Line\/)/i.test(ua)){ const x=new URL(u); location.href=`intent://${x.host}${x.pathname}${x.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u)};end`; return true; }
+  return false;
+}
+$('video').onclick=()=>{const u=URLV.replace('tree.html?','tree.html?rec=1&');if(!openOutside(u))location.href=u;};
+$('preview').onclick=()=>window.open(URLV,'_blank');
+
+/* 배경: 눈 + 글자 */
+const cv=$('bg'),c=cv.getContext('2d');let W,H;
+function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',rs);rs();
+const F=[...Array(90)].map(()=>({x:Math.random(),y:Math.random(),v:.008+.02*Math.random(),ch:Math.random()<.7?'.':'*',a:.2+.5*Math.random()}));
+(function loop(){requestAnimationFrame(loop);c.fillStyle='#05070d';c.fillRect(0,0,W,H);c.font='11px monospace';
+  for(const f of F){f.y+=f.v*.016;if(f.y>1.02){f.y=-.02;f.x=Math.random();}c.fillStyle=`rgba(230,238,255,${f.a})`;c.fillText(f.ch,f.x*W,f.y*H);} })();
+</script>
+</body>
+</html>
