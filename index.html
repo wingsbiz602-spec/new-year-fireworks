@@ -120,9 +120,10 @@
 (async()=>{
   const KEYS=['196239e37f276a9e173bb728c9e13cb3b0908bf17f9d32fcc20f72938c5cf04c'];
   const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  const q=new URLSearchParams(location.search).get('k');
+  let dq=location.search;try{dq=decodeURIComponent(dq);}catch(e){}
+  const q=((dq.match(/[?&]k=([A-Za-z0-9]+)/)||[])[1]||'').toLowerCase();
   try{
-    if(q&&KEYS.includes(await sha(q))){localStorage.setItem('nf_k',await sha(q));history.replaceState(null,'',location.pathname);}
+    if(q&&KEYS.includes(await sha(q))){document.documentElement.classList.remove('locked');try{localStorage.setItem('nf_k',await sha(q));}catch(e){}}
     if(KEYS.includes(localStorage.getItem('nf_k'))) document.documentElement.classList.remove('locked');
   }catch(e){}
 })();
