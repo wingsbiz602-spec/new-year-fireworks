@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>🎆 새해 불꽃놀이가 도착했어요</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Gowun+Batang:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@700&display=swap">
 <meta property="og:title" content="🎆 새해 불꽃놀이가 도착했어요"><meta property="og:description" content="눌러서 열어 보세요. 밤하늘에 내 이름이 터져요."><meta property="og:image" content="https://wingsbiz602-spec.github.io/new-year-fireworks/og.png">
 <meta name="theme-color" content="#04060c">
 <style>
@@ -16,30 +16,27 @@ html,body{height:100%;background:#04060c;color:#eef1f7;overflow:hidden;font-fami
 #lines{padding-top:4px;white-space:pre}#lines div{padding-left:8px}#lines .n{display:inline-block;width:20px;color:#566077;text-align:right;margin-right:12px}#lines .cur{background:rgba(255,255,255,.04)}
 .ck{color:#c792ea}.cs{color:#9ece6a}.cd{color:#ff9e64}.cf{color:#7aa2f7}.cc{display:inline-block;width:6px;height:1.1em;background:#ffcf70;vertical-align:-2px;margin-left:1px}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#msg{position:absolute;left:0;right:0;bottom:62px;text-align:center;padding:0 24px;pointer-events:none;z-index:2}
-#msg div:not(:empty){background:radial-gradient(closest-side,rgba(5,8,16,.82),rgba(5,8,16,.62) 70%,rgba(5,8,16,0));width:fit-content;margin-left:auto!important;margin-right:auto!important;padding:0 22px}
-#msg div{text-shadow:0 0 14px #04060c,0 0 5px #04060c,0 0 2px #04060c}
-#msg .s{font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;color:var(--gold);min-height:1.4em}
-#msg .b{font-family:"Gowun Batang",serif;white-space:pre-line;font-weight:700;font-size:clamp(19px,5.8vw,26px);line-height:1.45;margin:4px 0 6px;min-height:1.45em;word-break:keep-all}
-#gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:23vh;gap:26px;z-index:5;transition:opacity .4s}
-#gate.hide{opacity:0;pointer-events:none}
-#gate p{font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(24px,7.2vw,32px);text-align:center;line-height:1.35;padding:0 24px;word-break:keep-all}
-#gate em{font-style:normal;color:var(--gold)}
+#msg{position:absolute;left:0;right:0;bottom:16px;text-align:center;padding:0 16px;pointer-events:none;z-index:2;--d:0}
+#msg::before{content:"";position:absolute;inset:-26px 0 -16px;z-index:-1;opacity:var(--d);background:linear-gradient(rgba(4,7,15,0),rgba(4,7,15,.86) 30px,rgba(4,7,15,.90))}
+#msg div{font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:700;text-shadow:0 0 3px #04060c,0 1px 10px #04060c;word-break:keep-all}
+#msg .s{font-size:19px;color:#ffd98a;min-height:1.4em}
+#msg .b{white-space:pre-line;color:#fff;font-size:clamp(25px,7.4vw,34px);line-height:1.36;margin:2px 0 4px;min-height:1.36em}
+#msg.mid .b{font-size:clamp(22px,6.5vw,30px)}#msg.long .b{font-size:clamp(18px,5.3vw,25px)}
+#hint{position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(17,24,40,.9);color:#fff;font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;white-space:nowrap;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s}#hint.show{opacity:1}
 button{font-family:inherit;border:0;border-radius:14px;cursor:pointer;font-weight:800}
-#open{background:var(--gold);color:#201500;font-size:17px;padding:16px 34px}
-#end{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s;z-index:4}
+#end{position:fixed;left:0;right:0;bottom:0;height:calc(47px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);align-items:center;background:#0a0e15;display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s;z-index:4}
 #end.show{opacity:1;pointer-events:auto}
-#end button{font-size:15px;padding:13px 20px;background:#1a2234;color:#eef1f7}
+#end button{font-size:14.5px;height:40px;padding:0 22px;border-radius:11px;background:#1a2234;color:#eef1f7}
 #end #mine{background:var(--gold);color:#201500}
 #snd{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;background:#111828;color:#eef1f7;font-size:13px;z-index:3}
-.cap #snd,.cap #gate,.cap #end{display:none}
+.cap #snd,.cap #hint,.cap #end{display:none}
 </style></head><body>
 <div id="view"><canvas id="cv"></canvas>
 <button id="snd" aria-label="소리 켜고 끄기">소리</button>
 <div id="msg"><div class="s" id="mTo"></div><div class="b" id="mBody"></div><div class="s" id="mFrom"></div></div>
 <div id="end"><button id="replay">다시 보기</button><button id="mine">나도 보내기</button></div></div>
 <div id="code"><div class="bar"><span class="tab">new_year_2027.js</span><span class="run"><i></i>running</span></div><div id="lines"></div></div>
-<div id="gate"><p id="gateTxt"></p><button id="open">불꽃 켜기</button></div>
+<div id="hint">화면을 톡 누르면 노래가 나와요</div>
 <script>
 /* ---------- 받은 내용 ---------- */
 function decodeData(){try{const d=new URLSearchParams(location.search).get('d');if(!d)return null;const b=atob(d.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));}catch(e){return null}}
@@ -47,7 +44,7 @@ const DATA=Object.assign({t:'',f:'',m:'새해 복 많이 받아요'},decodeData(
 const clip=(s,n)=>[...String(s||'')].slice(0,n).join('');
 DATA.t=clip(DATA.t,12);DATA.f=clip(DATA.f,12);DATA.m=clip(DATA.m,60);
 const $=id=>document.getElementById(id);
-{const p=$('gateTxt'),e=document.createElement('em');e.textContent=DATA.t||'당신';p.append(e,(DATA.t?'님':'')+'에게',document.createElement('br'),'새해 불꽃이 도착했어요');}
+{const n=[...DATA.m].length;$('msg').className=n>34||DATA.m.split('\n').length>3?'long':n>24?'mid':'';}
 if(DATA.t)document.title=`🎆 ${DATA.t}님에게 새해 불꽃이 도착했어요`;
 
 /* ---------- 글자판 (WebGL: 칸이 많아도 가볍게) ---------- */
@@ -229,9 +226,9 @@ function build(){
   for(let i=0;i<620;i++){const z=rnd();FLAKES.push([rnd()*COLS,rnd(),.03+.10*z,rnd()*6.28,.18+.9*z*z,z]);}
   [['3',T.n3],['2',T.n2],['1',T.n1]].forEach(([s,t])=>textShell(t,.36,[s],Y(.37),COLS*.5,HZ*.42,['gold']));
   shell(T.first,X(.5),Y(.36),U*1.12,'white','mum',{pistil:'white',n:420,life:2.6,rb:1});shell(T.first+.35,X(.15),Y(.60),U*.36,'gold','mum',{pistil:'white'});shell(T.first+.55,X(.86),Y(.60),U*.36,'gold','mum',{pistil:'white'});
-  textShell(T.y,1.15,['2027'],Y(.31),COLS*.92,HZ*.34,['gold']);
+  textShell(T.y,1.15,['2027'],Y(.32),COLS*.60,HZ*.24,['gold']);
   shell(T.y+.25,X(.16),Y(.64),U*.34,'rose','peony',{pistil:'white'});shell(T.y+.5,X(.84),Y(.62),U*.36,'mint','peony',{pistil:'gold'});shell(T.y+1.0,X(.60),Y(.66),U*.30,'vio','ring');shell(T.y+1.05,X(.60),Y(.66),U*.20,'pink','peony');
-  textShell(T.hny,1.1,FT.hny,Y(.285),COLS*.90,HZ*.46,['rose','gold']);
+  textShell(T.hny,1.1,FT.hny,Y(.30),COLS*.62,HZ*.33,['rose','gold']);
   shell(T.hny+.25,X(.82),Y(.71),U*.32,'gold','palm');shell(T.hny+.5,X(.13),Y(.71),U*.28,'vio','peony',{pistil:'white'});shell(T.hny+1.0,X(.64),Y(.73),U*.22,'mint','mum');
   const nm=splitName(DATA.t||'당신에게');
   shell(T.name-.12,X(.5),Y(.33),U*.92,'pink','ring',{n:150});shell(T.name-.12,X(.5),Y(.33),U*.78,'white','ring',{n:110});shell(T.name+.5,X(.13),Y(.17),U*.22,'gold','mum',{pistil:'white'});shell(T.name+.75,X(.88),Y(.15),U*.24,'vio','peony',{pistil:'white'});
@@ -246,7 +243,7 @@ function build(){
   shell(T.finale+1.5,X(.5),Y(.34),U*1.30,'white','mum',{pistil:'white',n:480,life:2.5,rb:2});shell(T.finale+1.55,X(.5),Y(.34),U*.86,'white','ring',{n:120});
   // 피날레 4: 하늘을 덮는 황금 버들 세 송이
   shell(T.finale+2.4,X(.17),Y(.34),U*.78,'gold','willow',{pistil:'white',n:190,life:3.4});shell(T.finale+2.4,X(.83),Y(.34),U*.78,'gold','willow',{pistil:'white',n:190,life:3.4});shell(T.finale+2.55,X(.5),Y(.26),U*1.30,'gold','willow',{pistil:'white',n:380,life:3.8});
-  textShell(T.last,999,['2027'],Y(.31),COLS*.82,HZ*.28,['gold']);
+  textShell(T.last,999,['2027'],Y(.32),COLS*.60,HZ*.24,['gold']);
   city();uploadFx();boatTex();
 }
 /* ---------- 서울 야경: 산 능선 → 뒷건물 → 언덕과 타워 → 앞건물 → 분수 다리 ---------- */
@@ -356,7 +353,7 @@ function paint(){
 /* ---------- 메시지: 시간으로 계산 (다시 그려도 똑같음) ---------- */
 const CPS=14,parts=[DATA.t?`To. ${DATA.t}`:'',DATA.m,DATA.f?`From. ${DATA.f}`:''].map(s=>[...s]);
 const END=T.msg+parts.reduce((a,b)=>a+b.length,0)/CPS+1.2;
-function text(t){let n=Math.max(0,(t-T.msg)*CPS|0);[$('mTo'),$('mBody'),$('mFrom')].forEach((e,i)=>{const s=parts[i].slice(0,Math.max(0,n)).join('');n-=parts[i].length;if(e.textContent!==s)e.textContent=s;});$('end').classList.toggle('show',t>Math.max(END,15.6));}
+function text(t){$('msg').style.setProperty('--d',cl((t-T.msg+.15)/.5).toFixed(2));let n=Math.max(0,(t-T.msg)*CPS|0);[$('mTo'),$('mBody'),$('mFrom')].forEach((e,i)=>{const s=parts[i].slice(0,Math.max(0,n)).join('');n-=parts[i].length;if(e.textContent!==s)e.textContent=s;});$('end').classList.toggle('show',t>Math.max(END,15.6));}
 
 /* ---------- 아래 코드 칸: 화면에서 일어나는 일을 코드로 타이핑 ---------- */
 const JS=x=>JSON.stringify(x),one=[...DATA.m.replace(/\s+/g,' ')],CODE=[[-9,'const seoul = new Night(2027)'],[.05,'for (const n of [3, 2, 1]) count(n)'],[1.7,'firework({ size: "huge", color: "rainbow" })'],[3.3,'sky.write("2027")'],[5.1,'sky.write("Happy New Year")'],[7.2,'sky.write('+JS(DATA.t||'당신에게')+')'],[9.6,'finale({ shells: 26, color: "rainbow" })'],[11.1,'letter.type('+JS(one.length>18?one.slice(0,17).join('')+'…':one.join(''))+')'],[13.3,'snow.start()'],[13.9,'sky.write("2027", { forever: true })']];
@@ -366,16 +363,21 @@ let codeH='';function code(t){let k=0;while(k+1<CODE.length&&t>=CODE[k+1][0])k++
 /* ---------- 소리: 새로 연주한 라데츠키 행진곡 + 폭죽 소리 ---------- */
 const au=new Audio('song.mp3?v=1');au.preload='auto';let muted=false;
 au.addEventListener('playing',()=>{if(t0===null)return;const v=performance.now()/1000-t0;if(Math.abs(v-au.currentTime)<.05)return;if(v<1.2)t0=performance.now()/1000-au.currentTime;else if(v<16)au.currentTime=v;});
-function sound(){au.muted=muted;try{au.currentTime=0;}catch(e){}const p=au.play();if(p)p.catch(()=>{});}
+function sound(){au.muted=muted;try{au.currentTime=0;}catch(e){}tryPlay();}
+let blocked=false;function tryPlay(){const p=au.play();if(p)p.then(()=>{blocked=false;$('hint').classList.remove('show');}).catch(e=>{if(e&&e.name==='NotAllowedError'){blocked=true;$('hint').classList.add('show');setTimeout(()=>$('hint').classList.remove('show'),9000);}});}
+function tap(e){if(!blocked||t0===null||e.target.closest('#end,#snd'))return;join();}
+function join(){const v=performance.now()/1000-t0;$('hint').classList.remove('show');if(v>15)return;try{au.currentTime=v;}catch(e){}tryPlay();}
+addEventListener('click',tap);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)au.pause();});
-$('snd').onclick=()=>{muted=!muted;au.muted=muted;$('snd').textContent=muted?'무음':'소리';};
+$('snd').onclick=()=>{if(blocked){muted=false;au.muted=false;$('snd').textContent='소리';join();return;}muted=!muted;au.muted=muted;$('snd').textContent=muted?'무음':'소리';};
 
 let t0=null;const Q=new URLSearchParams(location.search),CAP=Q.has('cap');if(CAP)document.documentElement.classList.add('cap');
 function loop(){requestAnimationFrame(loop);const now=performance.now()/1000;const t=t0===null?-1:now-t0;draw(t===-1?(now%1000)*0-1:t);code(t);if(t0!==null)text(t);}
 function start(){t0=performance.now()/1000;$('end').classList.remove('show');sound();}
-$('open').onclick=()=>{$('gate').classList.add('hide');start();};$('replay').onclick=start;
+$('replay').onclick=start;
 $('mine').onclick=()=>location.href=new URL('./',location.href).href.split('?')[0];
 addEventListener('resize',resize);resize();
-const fontReady=Promise.all([document.fonts.load(FT.ko.replace('S','40px'),[DATA.t,DATA.f,DATA.m,'당신에게 새해 도착'].join('')),document.fonts.load(FT.en.replace('S','40px'),'Happy New Year 0123')]).then(()=>resize()).catch(()=>{});
-if(CAP){window.seek=t=>{draw(t);text(t);code(t);return sparks;};seek(0);}else loop();
+const fontReady=Promise.all([document.fonts.load('700 30px "IBM Plex Sans KR"',DATA.t+DATA.f+DATA.m+'To. From.'),document.fonts.load(FT.ko.replace('S','40px'),[DATA.t,DATA.f,DATA.m,'당신에게 새해 도착'].join('')),document.fonts.load(FT.en.replace('S','40px'),'Happy New Year 0123')]).then(()=>resize()).catch(()=>{});
+if(CAP){window.seek=t=>{draw(t);text(t);code(t);return sparks;};seek(0);}else{loop();const w=ms=>new Promise(r=>setTimeout(r,ms)),seen=new Promise(r=>{if(!document.hidden)return r();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r();});}),ready=new Promise(r=>{if(au.readyState>3)r();else au.addEventListener('canplaythrough',r,{once:true});});
+  Promise.all([Promise.race([fontReady,w(2500)]),Promise.race([ready,w(1200)]),seen,w(350)]).then(start);}
 </script></body></html>
